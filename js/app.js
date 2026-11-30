@@ -1079,13 +1079,17 @@ async function submitVotoMVP(partidoId) {
 
   try {
     await votarMVP(partidoId, sel.value);
-    // Recargar conteo
+    // Recargar conteo y ocultar el formulario: ya votó
     const conteo = await cargarVotosMVP(partidoId);
+    marcarMVPVotado(partidoId);
     renderResultadoVotosMVP(partidoId, conteo, true);
+    if (btn) { btn.disabled = false; btn.textContent = '🏆 Votar MVP'; }
   } catch(e) {
     // Unique constraint = ya votó
     if (e.message.includes('23505') || e.message.includes('unique')) {
+      marcarMVPVotado(partidoId);
       renderResultadoVotosMVP(partidoId, await cargarVotosMVP(partidoId), true);
+      if (btn) { btn.disabled = false; btn.textContent = '🏆 Votar MVP'; }
     } else {
       alert('Error: ' + e.message);
       if (btn) { btn.disabled = false; btn.textContent = '🏆 Votar MVP'; }
@@ -1324,6 +1328,7 @@ async function enviarVotosRendimiento() {
     if (e.message && e.message.includes('23505')) {
       alert('Ya enviaste tu votación para este partido.');
       cerrarVotacionRendimiento();
+      marcarRendimientoVotado(partidoId);
     } else {
       alert('Error: ' + e.message);
     }

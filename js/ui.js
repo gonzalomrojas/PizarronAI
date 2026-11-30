@@ -576,7 +576,7 @@ function renderHistorial() {
     if (votAbierta) {
       if (esAdm || jugoPart) {
         // Puede votar o es admin
-        seccionRendimiento = `<div style="margin-top:10px">
+        seccionRendimiento = `<div style="margin-top:10px" id="rend-sec-${p.id}">
           <button class="btn btn-primary btn-full" style="font-size:12px;background:var(--orange)"
             onclick="abrirFormVotacionRendimiento('${p.id}')">
             ⭐ Calificar rendimiento del partido
@@ -669,6 +669,44 @@ function renderHistorial() {
   }).join('');
 
   lista.innerHTML = btnManual + pendientesHtml + cards;
+  marcarVotosPropios(finalizados);
+}
+
+// Después de dibujar el historial, consulta en qué partidos ya votó el usuario
+// (MVP y rendimiento) y ajusta esas tarjetas para que no parezca que falta votar.
+async function marcarVotosPropios(partidos) {
+  if (!currentUser) return;
+  const ids = partidos
+    .filter(p => p.votacion_rendimiento_abierta === true || (p.mvp_abierto && !p.mvp_jugador_nombre))
+    .map(p => p.id);
+  if (!ids.length) return;
+  const filtro = 'partido_id=in.(' + ids.join(',') + ')&voter_id=eq.' + currentUser.id + '&select=partido_id';
+  try {
+    const [rend, mvp] = await Promise.all([
+      sbFetch('votos_rendimiento_sesion?' + filtro),
+      sbFetch('votos_mvp?' + filtro),
+    ]);
+    (rend || []).forEach(r => marcarRendimientoVotado(r.partido_id));
+    const mvpIds = [...new Set((mvp || []).map(r => r.partido_id))];
+    await Promise.all(mvpIds.map(async id => {
+      marcarMVPVotado(id);
+      renderResultadoVotosMVP(id, await cargarVotosMVP(id), true);
+    }));
+  } catch (e) {
+    console.warn('[historial] no se pudo consultar votos propios', e);
+  }
+}
+
+function marcarRendimientoVotado(partidoId) {
+  const sec = document.getElementById('rend-sec-' + partidoId);
+  if (!sec) return;
+  sec.innerHTML = `<div class="alert alert-green" style="font-size:12px;padding:8px 10px;text-align:center">
+    ✅ Ya calificaste el rendimiento de este partido</div>`;
+}
+
+function marcarMVPVotado(partidoId) {
+  const form = document.getElementById('mvp-form-' + partidoId);
+  if (form) form.style.display = 'none';
 }
 
 // ===================== MODAL EDITAR JUGADOR =====================
