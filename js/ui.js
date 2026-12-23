@@ -723,7 +723,7 @@ function abrirEditar(id) {
     <div id="editor-pos-admin" style="margin-bottom:14px"></div>
     <div class="rating-row" style="margin-bottom:4px">
       <span class="rating-label">Rating general</span>
-      <input type="range" id="edit-rating" min="1" max="10" step="0.5" value="${j.rating.toFixed(1)}"
+      <input type="range" id="edit-rating" min="1" max="10" step="0.1" value="${j.rating.toFixed(1)}"
         oninput="document.getElementById('edit-rating-val').textContent=parseFloat(this.value).toFixed(1)">
       <span class="rating-val" id="edit-rating-val">${j.rating.toFixed(1)}</span>
     </div>
@@ -741,7 +741,7 @@ function abrirEditar(id) {
     const val = gen[a.key] != null ? gen[a.key] : j.rating;
     html += `<div class="attr-edit-row">
       <span class="attr-edit-label">${a.icon} ${a.label}</span>
-      <input type="range" id="edit-gen-${a.key}" min="1" max="10" step="0.5" value="${val.toFixed(1)}"
+      <input type="range" id="edit-gen-${a.key}" min="1" max="10" step="0.1" value="${val.toFixed(1)}"
         oninput="document.getElementById('egv-${a.key}').textContent=parseFloat(this.value).toFixed(1)">
       <span class="attr-edit-val" id="egv-${a.key}">${val.toFixed(1)}</span>
     </div>`;
@@ -768,7 +768,7 @@ function renderEditAttrsPos() {
         : (j.attrs && j.attrs[a.key] != null) ? j.attrs[a.key] : j.rating;
       return `<div class="attr-edit-row">
         <span class="attr-edit-label">${a.label}</span>
-        <input type="range" id="${id}" min="1" max="10" step="0.5" value="${val.toFixed(1)}"
+        <input type="range" id="${id}" min="1" max="10" step="0.1" value="${val.toFixed(1)}"
           oninput="document.getElementById('ev-${a.key}').textContent=parseFloat(this.value).toFixed(1)">
         <span class="attr-edit-val" id="ev-${a.key}">${val.toFixed(1)}</span>
       </div>`;
